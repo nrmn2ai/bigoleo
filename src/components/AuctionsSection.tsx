@@ -51,8 +51,14 @@ export const AuctionsSection: React.FC<AuctionsSectionProps> = ({
   const handleConfirmBid = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeBidDomain || !activeBidDomain.auctionDetails) return;
-    if (customBidAmount <= activeBidDomain.auctionDetails.currentBidUsd) {
-      setBidError(`Your bid must be at least ${formatUsd(activeBidDomain.auctionDetails.currentBidUsd + activeBidDomain.auctionDetails.minIncrementUsd)}.`);
+    const auction = domains.find((domain) => domain.id === activeBidDomain.id)?.auctionDetails;
+    if (!auction || auction.endsAt <= Date.now()) {
+      setBidError('This auction has ended.');
+      return;
+    }
+    const minimumBid = auction.currentBidUsd + auction.minIncrementUsd;
+    if (!Number.isFinite(customBidAmount) || customBidAmount < minimumBid) {
+      setBidError(`Your bid must be at least ${formatUsd(minimumBid)}.`);
       return;
     }
 
